@@ -1,644 +1,724 @@
-import React, { useState } from 'react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 5: DNA, Evolution & Biotech Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Ensuring smooth transitions for the explanation dropdowns */
+        .explanation-wrapper {
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .explanation-wrapper.show {
+            max-height: 500px; /* Large enough to fit content */
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans pb-16">
 
-// Massive 65-question bank covering DNA basics, Evolution, and Biotechnology
-const quizData = [
-  // --- SECTION 1: DNA Basics & Structure (New Additions) ---
-  {
-    question: "What does the abbreviation DNA stand for?",
-    options: ["Deoxyribonucleic Acid", "Diribonucleic Acid", "Deoxyribose Nitrogen Acid", "Dynamic Nucleic Acid"],
-    correctAnswer: 0,
-    explanation: "DNA stands for Deoxyribonucleic Acid. It is the molecule that carries the genetic instructions for life."
-  },
-  {
-    question: "Which of the following best describes the shape of a DNA molecule?",
-    options: ["A single straight line", "A twisted ladder or double helix", "A circular loop", "A complex branching tree"],
-    correctAnswer: 1,
-    explanation: "DNA is famously known as a 'double helix', which looks like a long, twisted ladder."
-  },
-  {
-    question: "Where is DNA primarily located in plant and animal (eukaryotic) cells?",
-    options: ["In the cell membrane", "In the mitochondria", "In the nucleus", "In the ribosomes"],
-    correctAnswer: 2,
-    explanation: "In eukaryotic cells, almost all DNA is safely stored inside the cell's control center, the nucleus."
-  },
-  {
-    question: "DNA is made of repeating building blocks called:",
-    options: ["Proteins", "Lipids", "Nucleotides", "Carbohydrates"],
-    correctAnswer: 2,
-    explanation: "The individual building blocks of DNA are called nucleotides. Millions of these link together to form a DNA strand."
-  },
-  {
-    question: "A single nucleotide is made up of three parts. What are they?",
-    options: ["A sugar, a phosphate, and a nitrogenous base", "Three different nitrogenous bases", "A protein, a sugar, and a fat", "Adenine, Thymine, and Cytosine"],
-    correctAnswer: 0,
-    explanation: "Every nucleotide has three parts: a sugar (deoxyribose), a phosphate group, and one of four nitrogenous bases."
-  },
-  {
-    question: "What forms the 'backbone' (the sides of the ladder) of the DNA molecule?",
-    options: ["Only nitrogenous bases", "Only phosphate groups", "Alternating sugars and phosphates", "Proteins and lipids"],
-    correctAnswer: 2,
-    explanation: "The sides of the DNA double helix are made of a strong backbone of alternating sugar and phosphate molecules."
-  },
-  {
-    question: "What makes up the 'rungs' (the steps in the middle) of the DNA ladder?",
-    options: ["Sugars", "Phosphates", "Pairs of nitrogenous bases", "Proteins"],
-    correctAnswer: 2,
-    explanation: "The rungs of the ladder are made of pairs of nitrogenous bases (A, T, C, G) connecting the two strands together."
-  },
-  {
-    question: "According to base pairing rules in DNA, Adenine (A) always pairs with which base?",
-    options: ["Guanine (G)", "Cytosine (C)", "Thymine (T)", "Uracil (U)"],
-    correctAnswer: 2,
-    explanation: "In DNA, Adenine (A) always pairs with Thymine (T). Think 'Apples in the Tree'."
-  },
-  {
-    question: "According to base pairing rules in DNA, Cytosine (C) always pairs with which base?",
-    options: ["Adenine (A)", "Thymine (T)", "Guanine (G)", "Cytosine (C)"],
-    correctAnswer: 2,
-    explanation: "In DNA, Cytosine (C) always pairs with Guanine (G). Think 'Cars in the Garage'."
-  },
-  {
-    scenario: "You are given one half of a DNA strand with the sequence: A - T - G - C.",
-    question: "What will the sequence of the matching (complementary) DNA strand be?",
-    options: ["T - A - C - G", "A - T - G - C", "U - A - C - G", "G - C - T - A"],
-    correctAnswer: 0,
-    explanation: "A pairs with T, T pairs with A, G pairs with C, and C pairs with G. So ATGC matches with TACG."
-  },
-  {
-    scenario: "A scientist sequences a piece of DNA and finds the sequence: G - G - A - T - C.",
-    question: "What is the matching sequence on the other side of the double helix?",
-    options: ["G - G - A - T - C", "T - T - C - A - G", "C - C - T - A - G", "C - C - U - A - G"],
-    correctAnswer: 2,
-    explanation: "Applying the base-pairing rules: G->C, G->C, A->T, T->A, C->G. The match is CCTAG."
-  },
-  {
-    question: "What type of weak bonds hold the two nitrogenous bases together in the middle of the DNA strand?",
-    options: ["Ionic bonds", "Covalent bonds", "Hydrogen bonds", "Metallic bonds"],
-    correctAnswer: 2,
-    explanation: "Hydrogen bonds hold the base pairs (A-T and C-G) together. They are weak enough to allow the DNA to easily 'unzip' for copying."
-  },
-  {
-    question: "When DNA tightly coils up into X-shaped structures to prepare for cell division, it forms:",
-    options: ["Nuclei", "Chromosomes", "Ribosomes", "Proteins"],
-    correctAnswer: 1,
-    explanation: "A chromosome is a long DNA molecule that is tightly coiled and packaged."
-  },
-  {
-    question: "Which of the following organisms have DNA?",
-    options: ["Only animals", "Only plants and animals", "Only humans", "All living organisms"],
-    correctAnswer: 3,
-    explanation: "DNA is the universal genetic code. Every living organism on Earth uses DNA to store its genetic instructions."
-  },
-
-  // --- SECTION 2: Genes, Proteins & Traits ---
-  {
-    question: "What is a gene?",
-    options: ["An entire chromosome", "A protein that determines traits", "A specific segment of DNA that codes for a protein", "The backbone of the DNA ladder"],
-    correctAnswer: 2,
-    explanation: "Genes are smaller sections or segments of a long DNA molecule that provide the specific instructions to build a protein."
-  },
-  {
-    question: "What is the primary function of genes within the DNA?",
-    options: ["To digest food", "To code for specific proteins", "To provide energy to the cell", "To protect the nucleus"],
-    correctAnswer: 1,
-    explanation: "Your study guide states: 'Genes are segments of DNA that code for proteins'."
-  },
-  {
-    question: "In an organism, what directly determines most physical traits?",
-    options: ["Proteins", "Carbohydrates", "The environment only", "Lipids"],
-    correctAnswer: 0,
-    explanation: "While DNA holds the instructions, it is the PROTEINS built from those instructions that actually determine your traits (like eye color or hair texture)."
-  },
-  {
-    question: "Which sequence correctly shows how traits are expressed?",
-    options: ["Traits -> Proteins -> DNA", "Proteins -> Traits -> DNA", "DNA -> Proteins -> Traits", "Traits -> DNA -> Proteins"],
-    correctAnswer: 2,
-    explanation: "DNA acts as the blueprint. Cells read the DNA to build Proteins. Those Proteins then determine your visible Traits."
-  },
-  {
-    question: "Where do an organism's genes come from?",
-    options: ["They are created entirely by the environment.", "They are passed down from parents to offspring.", "They are absorbed from food.", "They spontaneously generate after birth."],
-    correctAnswer: 1,
-    explanation: "Organisms inherit their DNA, and therefore their genes, from their parents during reproduction."
-  },
-
-  // --- SECTION 2.5: Alleles (New Additions) ---
-  {
-    question: "What is the best definition of an allele?",
-    options: ["A disease caused by a mutation", "Different versions or forms of the same gene", "A type of protein that digests food", "The sugar backbone of DNA"],
-    correctAnswer: 1,
-    explanation: "An allele is a variant form of a gene. For example, the gene for eye color has different alleles that can produce brown, blue, or green eyes."
-  },
-  {
-    question: "In sexually reproducing organisms, how many alleles for a specific gene does an offspring typically receive?",
-    options: ["One from the mother and one from the father (two total)", "Two from the mother and none from the father", "None, they create their own alleles", "Four total (two from each parent)"],
-    correctAnswer: 0,
-    explanation: "You inherit one allele for each gene from your biological mother and one from your biological father, giving you two alleles for most traits."
-  },
-  {
-    question: "Which of the following explains why siblings can have different traits even though they have the same parents?",
-    options: ["They inherit different combinations of alleles from their parents.", "Their DNA mutates entirely at birth.", "They eat different foods.", "Only one sibling gets all the genes."],
-    correctAnswer: 0,
-    explanation: "Parents carry multiple alleles and pass down a random combination to each child, which is why siblings look similar but are not exactly identical."
-  },
-  {
-    scenario: "A plant has two different alleles for flower color: one dominant allele for Purple (P) and one recessive allele for White (p).",
-    question: "What color will the flower most likely be?",
-    options: ["White", "Light pink", "Purple", "Green"],
-    correctAnswer: 2,
-    explanation: "When an organism has one dominant and one recessive allele, the dominant trait (in this case, Purple) is usually the one that is expressed and visible."
-  },
-
-  // --- SECTION 3: Mutations ---
-  {
-    question: "In biology, what is the simplest definition of a mutation?",
-    options: ["A change in population size", "A change in DNA sequence", "An organism moving to a new habitat", "The process of selective breeding"],
-    correctAnswer: 1,
-    explanation: "A mutation is a change or error in an organism's DNA sequence."
-  },
-  {
-    question: "If a mutation changes a gene's DNA sequence (the A, T, C, G order), what else is most likely to change as a direct result?",
-    options: ["The organism's habitat", "The protein that the gene codes for", "The number of chromosomes", "Nothing will change"],
-    correctAnswer: 1,
-    explanation: "Because the order of DNA bases determines how a protein is built, a mutation in the DNA can change the final protein."
-  },
-  {
-    question: "How do mutations affect genetic variation in populations?",
-    options: ["They eliminate variation.", "They decrease variation.", "They increase variation by creating new traits.", "They have zero effect on variation."],
-    correctAnswer: 2,
-    explanation: "Mutations are the ultimate source of new traits. By introducing new genetic codes, they increase variation in a population."
-  },
-  {
-    question: "According to the study guide, most mutations in an organism are:",
-    options: ["Highly beneficial", "Neutral or harmful", "Always fatal", "Caused by human genetic engineering"],
-    correctAnswer: 1,
-    explanation: "Most random changes to a complex system like DNA are either neutral (have no real effect) or harmful. Beneficial mutations are rare but important for evolution."
-  },
-  {
-    scenario: "A mutation in a bird's DNA causes its beak to be slightly sharper, allowing it to easily open tough nuts that other birds cannot.",
-    question: "What kind of mutation is this?",
-    options: ["A harmful mutation", "A neutral mutation", "A beneficial mutation", "An artificial mutation"],
-    correctAnswer: 2,
-    explanation: "Because this mutation gives the bird a survival advantage (getting food easier), it is a beneficial mutation."
-  },
-  {
-    scenario: "A mutation in a plant's DNA changes the color of its flower slightly, but bees still pollinate it exactly the same amount.",
-    question: "What kind of mutation is this most likely?",
-    options: ["Harmful", "Beneficial", "Lethal", "Neutral"],
-    correctAnswer: 3,
-    explanation: "Because the change does not help or harm the plant's ability to survive and reproduce, it is considered a neutral mutation."
-  },
-
-  // --- SECTION 4: Evolution & Natural Selection ---
-  {
-    question: "Which of the following best defines evolution?",
-    options: ["An individual changing during its life", "The change in populations of organisms over generations", "Humans breeding animals", "DNA modification in a lab"],
-    correctAnswer: 1,
-    explanation: "Evolution is specifically defined as the change in POPULATIONS of organisms over generations, not individuals."
-  },
-  {
-    question: "Natural selection occurs when individuals with helpful traits do what?",
-    options: ["Mutate their own DNA on purpose", "Move to a new environment to avoid predators", "Survive and reproduce, passing traits to offspring", "Are chosen by humans for breeding"],
-    correctAnswer: 2,
-    explanation: "Natural selection relies on individuals with advantageous traits surviving and reproducing to pass those specific traits to the next generation."
-  },
-  {
-    question: "What is the very first required step for natural selection to happen?",
-    options: ["Variation exists in a population.", "Some traits give an advantage.", "Organisms reproduce more.", "Traits become more common."],
-    correctAnswer: 0,
-    explanation: "Step 1: 'Variation exists in a population'. Without genetic differences between individuals, nature has nothing to 'select'."
-  },
-  {
-    question: "In the steps of natural selection, what happens after an organism has a trait that gives it an advantage (Step 2)?",
-    options: ["The organism immediately mutates further.", "The organism survives and reproduces more (Step 3).", "The trait disappears.", "The organism becomes a new species immediately."],
-    correctAnswer: 1,
-    explanation: "If a trait gives an organism an advantage, it will likely live longer and reproduce more than those without the trait."
-  },
-  {
-    question: "Over many generations, what happens to advantageous traits in a population?",
-    options: ["They become less common.", "They become more common.", "They turn into neutral mutations.", "They are removed by predators."],
-    correctAnswer: 1,
-    explanation: "Because organisms with advantageous traits reproduce more successfully, those specific traits become more common in the population over time (Step 4)."
-  },
-  {
-    question: "What is the 'selection pressure' in the context of natural selection?",
-    options: ["The animal's DNA", "An environmental factor (like predators or climate) that determines who survives", "The human breeding the animal", "The organism's desire to survive"],
-    correctAnswer: 1,
-    explanation: "A selection pressure is any challenge from the environment (predators, lack of food, weather, diseases) that affects an organism's ability to survive."
-  },
-  {
-    scenario: "A population of green and brown frogs lives in a muddy brown pond. Herons (birds) hunt the frogs.",
-    question: "In this scenario, what is the selection pressure?",
-    options: ["The green frogs", "The brown frogs", "The herons (predators)", "The frog's DNA"],
-    correctAnswer: 2,
-    explanation: "The herons are the environmental challenge (predator) deciding which frogs survive and which get eaten."
-  },
-  {
-    scenario: "Continuing with the frogs: Herons can easily spot and eat the green frogs against the brown mud.",
-    question: "Which trait gives an advantage, and what will happen over time?",
-    options: ["Green color; green frogs will become more common", "Brown color; brown frogs will become more common", "Green color; brown frogs will become more common", "Brown color; green frogs will become more common"],
-    correctAnswer: 1,
-    explanation: "The brown color acts as camouflage (advantageous trait). Therefore, brown frogs survive, reproduce, and become more common."
-  },
-  {
-    question: "Which sequence correctly represents the flow of Natural Selection?",
-    options: ["Reproduction -> Survival -> Variation -> Selection Pressure", "Variation -> Selection Pressure -> Survival -> Reproduction", "Selection Pressure -> Reproduction -> Variation -> Survival", "Survival -> Variation -> Reproduction -> Selection Pressure"],
-    correctAnswer: 1,
-    explanation: "The correct flow is: Variation (differences exist) -> Selection Pressure (environment challenges them) -> Survival (the best adapted live) -> Reproduction (they pass traits on)."
-  },
-  {
-    question: "True or False: An individual organism can evolve during its own lifetime to adapt to its environment.",
-    options: ["True, organisms change their own DNA when needed.", "False, evolution happens to populations over generations, not individuals.", "True, but only if they undergo gene therapy.", "False, evolution only happens in laboratories."],
-    correctAnswer: 1,
-    explanation: "False. Evolution is defined as the change in POPULATIONS over GENERATIONS. An individual cannot change its own genes during its life."
-  },
-  {
-    scenario: "A species of mice lives in a desert. Over thousands of years, the sand turns from dark to light colored due to weathering. The mice population eventually becomes light colored.",
-    question: "This is an example of:",
-    options: ["Artificial selection", "Natural selection", "Genetic engineering", "A single massive mutation"],
-    correctAnswer: 1,
-    explanation: "The environment (sand color and predators) acted as a selection pressure over generations, making this natural selection."
-  },
-  {
-    scenario: "Some bacteria are exposed to an antibiotic medicine. Most die, but a few survive because they have a specific genetic variation.",
-    question: "This scenario is provided in your study guide as a key example of:",
-    options: ["Gene Therapy", "Biotechnology", "Natural Selection", "Artificial Selection"],
-    correctAnswer: 2,
-    explanation: "Bacteria becoming resistant to antibiotics is a prime real-world example of natural selection."
-  },
-
-  // --- SECTION 5: Artificial Selection & Biotechnology ---
-  {
-    question: "What is artificial selection?",
-    options: ["When nature selects the best traits", "When humans choose which organisms reproduce based on desired traits", "When mutations happen in a test tube", "Directly editing an organism's DNA"],
-    correctAnswer: 1,
-    explanation: "Artificial selection is when HUMANS choose the parents based on traits they desire, replacing nature as the 'selection pressure'."
-  },
-  {
-    question: "Dog breeding, crop breeding, and livestock breeding are all examples of:",
-    options: ["Natural Selection", "Genetic Engineering", "Artificial Selection", "Gene Therapy"],
-    correctAnswer: 2,
-    explanation: "These are classic examples of artificial selection, where humans control reproduction for desired traits."
-  },
-  {
-    question: "How does the speed of artificial selection usually compare to natural selection?",
-    options: ["It is much slower.", "It is exactly the same speed.", "It can cause traits to change much faster.", "It prevents traits from changing at all."],
-    correctAnswer: 2,
-    explanation: "Because humans strictly control who breeds and who doesn't, artificial selection can cause population traits to change much faster than natural selection."
-  },
-  {
-    scenario: "Farmers only plant seeds from the sweetest apples in their orchard year after year.",
-    question: "What process are the farmers using?",
-    options: ["Natural selection", "Gene therapy", "Cloning", "Artificial selection"],
-    correctAnswer: 3,
-    explanation: "By choosing the 'sweetest' trait and controlling reproduction (planting the seeds), this is artificial selection."
-  },
-  {
-    question: "What is biotechnology?",
-    options: ["Using machines to build animal robots", "The use of living organisms or biological systems to develop products", "The study of ancient fossils", "Waiting for random mutations in nature"],
-    correctAnswer: 1,
-    explanation: "Biotechnology is the broad term for using living organisms or their systems to develop products (like medicines or better crops)."
-  },
-  {
-    question: "Which of the following is NOT a goal of biotechnology listed in your study guide?",
-    options: ["Improving crops", "Producing medicines", "Predicting weather patterns", "Advancing genetic research"],
-    correctAnswer: 2,
-    explanation: "Biotechnology helps with agriculture, health, and scientific understanding. It does not predict weather."
-  },
-  {
-    question: "What is genetic engineering?",
-    options: ["Breeding two different dog breeds", "The direct modification of DNA in an organism", "Studying natural habitats", "Letting nature take its course"],
-    correctAnswer: 1,
-    explanation: "Genetic engineering is the direct, physical modification of an organism's DNA by scientists in a lab."
-  },
-  {
-    question: "During genetic engineering, what actions might scientists perform on genes?",
-    options: ["Insert new genes", "Remove existing genes", "Edit genes", "All of the above"],
-    correctAnswer: 3,
-    explanation: "Scientists can insert, remove, or edit genes directly during genetic engineering."
-  },
-  {
-    question: "What does the abbreviation GMO stand for?",
-    options: ["Genetically Mutated Offspring", "General Medical Operation", "Grown Mutant Organism", "Genetically Modified Organism"],
-    correctAnswer: 3,
-    explanation: "GMO stands for Genetically Modified Organism."
-  },
-  {
-    question: "A GMO is definitively an organism whose ________ has been directly changed by scientists.",
-    options: ["Diet", "Environment", "DNA", "Habitat"],
-    correctAnswer: 2,
-    explanation: "A GMO has had its fundamental DNA code directly modified."
-  },
-  {
-    scenario: "Scientists insert a gene from a firefly into a tobacco plant, causing the plant to glow in the dark.",
-    question: "The glowing plant is an example of a(n):",
-    options: ["Natural mutation", "GMO (Genetically Modified Organism)", "Result of artificial selection", "Gene therapy patient"],
-    correctAnswer: 1,
-    explanation: "Because its DNA was directly modified by inserting a foreign gene, the plant is a GMO."
-  },
-  {
-    question: "What is gene therapy?",
-    options: ["Using crystals to heal sickness", "Inserting genes into human cells to treat diseases", "Removing all mutations from a human", "Breeding livestock to be disease-free"],
-    correctAnswer: 1,
-    explanation: "Gene therapy is a specific medical procedure involving inserting genes into human cells to treat or cure diseases."
-  },
-  {
-    scenario: "A person is born with a genetic disorder because they are missing a specific working gene. Doctors use a modified virus to insert a working copy of the gene into the patient's cells.",
-    question: "This medical procedure is called:",
-    options: ["Artificial Selection", "Gene Therapy", "Natural Selection", "Crop Breeding"],
-    correctAnswer: 1,
-    explanation: "Inserting genes into human cells to treat a disease is the definition of Gene Therapy."
-  },
-
-  // --- SECTION 6: Synthesis & Resistance ---
-  {
-    scenario: "A farmer sprays insecticide to kill crop-eating bugs. Most die, but a few have a genetic variation that makes them immune. They survive and reproduce.",
-    question: "What will happen to the next generation of bugs?",
-    options: ["They will all lose their immunity.", "The resistant trait will become more common.", "They will immediately mutate into a new species.", "They will voluntarily stop eating crops."],
-    correctAnswer: 1,
-    explanation: "The survivors pass on their immune genes, making the resistant trait more common in the next generation."
-  },
-  {
-    question: "Insecticide resistance in bugs is an example of:",
-    options: ["Gene therapy", "Artificial selection", "Natural selection", "Genetic engineering"],
-    correctAnswer: 2,
-    explanation: "Even though humans sprayed the chemical, it acts as an environmental pressure, making this an example of natural selection."
-  },
-  {
-    question: "What is the key difference between Artificial Selection and Genetic Engineering?",
-    options: ["Artificial selection is fast; Genetic engineering is slow.", "Artificial selection involves breeding whole organisms; Genetic engineering directly edits DNA in a lab.", "Artificial selection only works on plants; Genetic engineering only works on humans.", "There is no difference."],
-    correctAnswer: 1,
-    explanation: "Artificial selection works by choosing parents to breed. Genetic engineering works by directly manipulating the DNA code itself."
-  },
-  {
-    question: "If a farmer breeds his largest cows together over 50 years to get giant cows, is the final cow a GMO?",
-    options: ["Yes, because humans changed its traits.", "No, because the DNA was changed through breeding (Artificial Selection), not directly modified in a lab.", "Yes, because it is larger than natural cows.", "No, because cows cannot be genetically engineered."],
-    correctAnswer: 1,
-    explanation: "Breeding is Artificial Selection. An organism is only considered a GMO if scientists directly modified its DNA code in a laboratory."
-  },
-  {
-    question: "To summarize the whole unit: What is the ultimate source of the variation that makes natural selection, artificial selection, and evolution possible?",
-    options: ["Predators", "The climate", "Mutations in DNA", "Farmers"],
-    correctAnswer: 2,
-    explanation: "Without random mutations changing the DNA sequence, there would be no new traits, no variation, and evolution could not happen."
-  },
-
-  // --- SECTION 7: Advanced Practice & Synthesis (New Additions) ---
-  {
-    question: "Which of the following can scientists use to study the evolutionary relationships between different organisms?",
-    options: ["food preferences", "habitat similarities", "extinction patterns", "anatomical similarities"],
-    correctAnswer: 3,
-    explanation: "Scientists often look at anatomical similarities (like similar bone structures) to find evidence of common ancestry and evolution."
-  },
-  {
-    question: "Which phrase best describes the process of artificial selection?",
-    options: ["the selection of favorable traits by nature", "the extinction of weak species in an ecosystem", "the selective breeding of populations by humans", "the increased reproduction of certain individuals"],
-    correctAnswer: 2,
-    explanation: "Artificial selection is defined as the selective breeding of populations by humans to promote desired traits."
-  },
-  {
-    question: "Which of the following scenarios is the best example of artificial selection?",
-    options: ["grafting a grape varietal onto existing root stock", "using honeybees to pollinate almond trees to produce nuts", "producing new basil plants from cuttings of a parent plant", "mating horses that win the most races to produce faster offspring"],
-    correctAnswer: 3,
-    explanation: "Mating specific horses to produce faster offspring is selective breeding (artificial selection) based on human preference."
-  },
-  {
-    question: "What is a key similarity between natural selection and artificial selection?",
-    options: ["They both occur randomly and spontaneously.", "They both involve the extinction of unfit species.", "They both result in the enrichment of certain alleles over others.", "They both require human involvement to choose the most desirable traits."],
-    correctAnswer: 2,
-    explanation: "Both processes change the frequency of traits in a population, meaning they result in the enrichment of certain alleles (gene variations) over others."
-  },
-  {
-    question: "Which of the following is the best definition of an allele?",
-    options: ["the form of a gene that is expressed", "one of the alternative forms of a gene", "the combination of genes for a specific trait", "the complete genetic makeup of a living thing"],
-    correctAnswer: 1,
-    explanation: "An allele is defined as one of the alternative forms or versions of a gene."
-  },
-  {
-    scenario: "A farmer selectively breeds only the tallest plants in his field year after year.",
-    question: "What would be the expected result of this artificial selection?",
-    options: ["The crop would go extinct.", "The crop would get smaller.", "The crop would get taller.", "The crop would produce more seeds."],
-    correctAnswer: 2,
-    explanation: "By selectively breeding for the tall trait, those specific alleles become more common, causing the crop to get taller over time."
-  },
-  {
-    scenario: "A gardener wants to use selective breeding to produce blue tulips.",
-    question: "What must be true about the starting population of tulips for this to work?",
-    options: ["The population must have an allele for blue flowers present.", "The tulip bulbs that he buys must be blue in color.", "The population must have alleles for green and yellow flowers.", "The tulips must be genetically engineered in a laboratory."],
-    correctAnswer: 0,
-    explanation: "Selective breeding uses existing genetics. The allele for blue flowers must already be present in the population for the gardener to select for it."
-  },
-  {
-    question: "Which term describes a specific segment of DNA that provides the instructions for a trait?",
-    options: ["a gene", "a phenotype", "a chromosome", "a characteristic"],
-    correctAnswer: 0,
-    explanation: "A gene is a segment of DNA that contains the instructions for building proteins, which in turn determine characteristics."
-  },
-  {
-    question: "How is artificial selection different from genetic engineering?",
-    options: ["Artificial selection occurs with plants, while genetic engineering occurs with animals.", "Artificial selection requires human intervention, while genetic engineering occurs in the wild.", "Artificial selection introduces new mutations, while genetic engineering only uses alleles found in nature.", "Artificial selection involves only breeding of individuals, while genetic engineering introduces new genes to the population."],
-    correctAnswer: 3,
-    explanation: "Artificial selection uses existing alleles through breeding, whereas genetic engineering actually adds or introduces new genes directly into the organism's DNA."
-  },
-  {
-    scenario: "A gardener is growing roses that are pink and fragrant.",
-    question: "How can he produce roses that are brighter pink and more fragrant than the flowers he currently has?",
-    options: ["Take cuttings from his current stock to produce new bushes.", "Buy red and white roses and crossbreed them to make pink roses.", "Crossbreed the brightest and most fragrant flowers to grow new flowers.", "Crossbreed fragrant roses with pink tulips to produce a new species."],
-    correctAnswer: 2,
-    explanation: "Selective breeding requires choosing the best parents (the brightest and most fragrant ones) to produce the next generation."
-  },
-  {
-    scenario: "A scientist identifies a pest resistance gene in a tomato plant. She wants to transfer this gene to a rice plant.",
-    question: "Why is artificial selection not an appropriate strategy for this goal?",
-    options: ["A rice plant and a tomato plant cannot crossbreed.", "The rice from such a cross would taste like tomatoes.", "The tomato plant contains toxic genes for rice plants.", "Rice plants and tomato plants do not have the same pests."],
-    correctAnswer: 0,
-    explanation: "Different species like rice and tomatoes cannot naturally crossbreed, which is required for artificial selection. This transfer would require genetic engineering instead."
-  },
-  {
-    question: "Which statement about genes is always true?",
-    options: ["Each gene is responsible for a single trait.", "Many genes are required to determine a single trait.", "Genes are located on chromosomes within the cell nucleus.", "Both inherited traits and acquired traits are determined by genes."],
-    correctAnswer: 2,
-    explanation: "Chromosomes inside the nucleus are the physical location where genes are stored in eukaryotic cells."
-  },
-  {
-    scenario: "A gardener wants to use selective breeding to produce plants that have tall, yellow flowers.",
-    question: "Which of these, if true, would make the selective breeding strategy more difficult?",
-    options: ["The allele for yellow flowers is linked to short plants.", "The allele for yellow flowers is linked to tall plants.", "The allele for white flowers is linked to short plants.", "The allele for white flowers is linked to tall plants."],
-    correctAnswer: 0,
-    explanation: "Genetic linkage makes it harder to separate traits. If the 'yellow' allele is physically linked to the 'short' allele on the chromosome, it will be very difficult to breed a plant that is both yellow AND tall."
-  }
-];
-
-export default function App() {
-  const [answers, setAnswers] = useState({});
-  const [score, setScore] = useState(0);
-
-  const handleOptionSelect = (questionIndex, optionIndex) => {
-    if (answers[questionIndex] !== undefined) return; // Prevent changing answer once selected
-
-    const isCorrect = optionIndex === quizData[questionIndex].correctAnswer;
-    if (isCorrect) {
-      setScore((prev) => prev + 1);
-    }
-
-    setAnswers((prev) => ({
-      ...prev,
-      [questionIndex]: {
-        selected: optionIndex,
-        isCorrect: isCorrect
-      }
-    }));
-  };
-
-  const calculateProgress = () => {
-    return Math.round((Object.keys(answers).length / quizData.length) * 100);
-  };
-
-  const resetQuiz = () => {
-    if (window.confirm("Are you sure you want to clear your progress and start over?")) {
-      setAnswers({});
-      setScore(0);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-16">
-      {/* Header & Sticky Progress Bar */}
-      <div className="sticky top-0 z-10 bg-white shadow-md px-4 py-4 md:px-8 mb-8">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Unit 5: DNA, Evolution & Biotech</h1>
-            <p className="text-sm text-slate-500">Comprehensive 8th Grade Science Study Quiz ({quizData.length} Qs)</p>
-          </div>
-          <div className="flex items-center gap-6 bg-slate-100 px-4 py-2 rounded-lg border border-slate-200">
-            <div className="text-center">
-              <span className="block text-xs uppercase tracking-wider text-slate-500 font-semibold">Score</span>
-              <span className="text-lg font-bold text-blue-600">{score} / {quizData.length}</span>
+    <!-- Header & Sticky Progress Bar -->
+    <div class="sticky top-0 z-10 bg-white shadow-md px-4 py-4 md:px-8 mb-8">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Unit 5: DNA, Evolution & Biotech</h1>
+                <p class="text-sm text-slate-500" id="quiz-subtitle">Comprehensive 8th Grade Science Study Quiz</p>
             </div>
-            <div className="text-center border-l pl-4 border-slate-300">
-              <span className="block text-xs uppercase tracking-wider text-slate-500 font-semibold">Progress</span>
-              <span className="text-lg font-bold text-slate-700">{calculateProgress()}%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quiz Content */}
-      <div className="max-w-4xl mx-auto px-4 space-y-8">
-        {quizData.map((item, qIndex) => {
-          const answerData = answers[qIndex];
-          const isAnswered = answerData !== undefined;
-
-          return (
-            <div key={qIndex} className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300">
-              <div className="p-6 md:p-8">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="bg-blue-600 text-white font-bold rounded-full w-8 h-8 flex items-center justify-center shrink-0 mt-1 shadow-sm">
-                    {qIndex + 1}
-                  </div>
-                  <div className="w-full">
-                    {item.scenario && (
-                      <div className="mb-4 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r text-amber-900 text-sm md:text-base shadow-sm">
-                        <strong className="block mb-1 text-amber-800 uppercase tracking-wide text-xs">Scenario</strong> 
-                        {item.scenario}
-                      </div>
-                    )}
-                    <h2 className="text-lg md:text-xl font-semibold text-slate-800 leading-snug">
-                      {item.question}
-                    </h2>
-                  </div>
+            <div class="flex items-center gap-6 bg-slate-100 px-4 py-2 rounded-lg border border-slate-200">
+                <div class="text-center">
+                    <span class="block text-xs uppercase tracking-wider text-slate-500 font-semibold">Score</span>
+                    <span class="text-lg font-bold text-blue-600" id="score-display">0 / 0</span>
                 </div>
-
-                <div className="space-y-3 md:ml-12 mt-6">
-                  {item.options.map((option, oIndex) => {
-                    let btnClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex justify-between items-center text-sm md:text-base font-medium ";
-                    let icon = null;
-
-                    if (!isAnswered) {
-                      btnClass += "border-slate-200 hover:border-blue-400 hover:bg-blue-50 cursor-pointer text-slate-700";
-                    } else {
-                      if (oIndex === item.correctAnswer) {
-                        btnClass += "border-green-500 bg-green-50 text-green-900 shadow-inner";
-                        icon = (
-                          <svg className="w-6 h-6 text-green-600 shrink-0 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                        );
-                      } else if (answerData.selected === oIndex && !answerData.isCorrect) {
-                        btnClass += "border-red-400 bg-red-50 text-red-900";
-                        icon = (
-                          <svg className="w-6 h-6 text-red-500 shrink-0 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                        );
-                      } else {
-                        btnClass += "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed opacity-50";
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={oIndex}
-                        onClick={() => handleOptionSelect(qIndex, oIndex)}
-                        disabled={isAnswered}
-                        className={btnClass}
-                      >
-                        <span className="leading-tight pr-2">{option}</span>
-                        {icon}
-                      </button>
-                    );
-                  })}
+                <div class="text-center border-l pl-4 border-slate-300">
+                    <span class="block text-xs uppercase tracking-wider text-slate-500 font-semibold">Progress</span>
+                    <span class="text-lg font-bold text-slate-700" id="progress-display">0%</span>
                 </div>
-              </div>
-
-              {/* Explanation Dropdown (Shown only after answering) */}
-              <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isAnswered ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                {isAnswered && (
-                  <div className={`p-6 border-t ${answerData.isCorrect ? 'bg-green-100/60 border-green-200' : 'bg-blue-50 border-blue-200'}`}>
-                    <div className="flex gap-4">
-                      <div className="shrink-0 mt-1">
-                        {answerData.isCorrect ? (
-                           <svg className="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                        ) : (
-                           <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" /></svg>
-                        )}
-                      </div>
-                      <div>
-                        <h4 className={`text-lg font-bold mb-1 ${answerData.isCorrect ? 'text-green-800' : 'text-blue-900'}`}>
-                          {answerData.isCorrect ? 'Correct!' : 'Explanation'}
-                        </h4>
-                        <p className="text-slate-700 leading-relaxed text-sm md:text-base">
-                          {item.explanation}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Completion & Reset */}
-      {Object.keys(answers).length > 0 && (
-        <div className="max-w-4xl mx-auto px-4 mt-12 text-center pb-12">
-          {Object.keys(answers).length === quizData.length && (
-            <div className="bg-blue-600 text-white p-8 md:p-12 rounded-2xl shadow-xl mb-8 transform transition-all hover:scale-105 duration-300">
-              <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Quiz Complete! 🎉</h2>
-              <p className="text-xl opacity-90 mb-2">You scored {score} out of {quizData.length}</p>
-              <div className="w-full bg-blue-800 rounded-full h-4 mb-4 mt-6 max-w-md mx-auto">
-                <div className="bg-white h-4 rounded-full" style={{ width: `${(score/quizData.length)*100}%` }}></div>
-              </div>
-              <p className="text-lg font-bold">Grade: {((score/quizData.length)*100).toFixed(1)}%</p>
-            </div>
-          )}
-          <button 
-            onClick={resetQuiz}
-            className="bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 px-10 rounded-full transition-colors shadow-lg text-lg flex items-center justify-center gap-2 mx-auto"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-            Reset Quiz & Try Again
-          </button>
         </div>
-      )}
     </div>
-  );
-}
+
+    <!-- Quiz Content Container -->
+    <div class="max-w-4xl mx-auto px-4 space-y-8" id="quiz-container">
+        <!-- Questions will be dynamically injected here by JavaScript -->
+    </div>
+
+    <!-- Completion & Reset Container -->
+    <div class="max-w-4xl mx-auto px-4 mt-12 text-center pb-12 hidden" id="completion-container">
+        <div class="bg-blue-600 text-white p-8 md:p-12 rounded-2xl shadow-xl mb-8 transform transition-all hover:scale-105 duration-300" id="completion-banner">
+            <!-- Completion stats injected here -->
+        </div>
+        <button 
+            onclick="resetQuiz()"
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 px-10 rounded-full transition-colors shadow-lg text-lg flex items-center justify-center gap-2 mx-auto"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            Reset Quiz & Try Again
+        </button>
+    </div>
+
+    <script>
+        // Massive question bank covering DNA basics, Evolution, and Biotechnology
+        const quizData = [
+            // --- SECTION 1: DNA Basics & Structure (New Additions) ---
+            {
+                question: "What does the abbreviation DNA stand for?",
+                options: ["Deoxyribonucleic Acid", "Diribonucleic Acid", "Deoxyribose Nitrogen Acid", "Dynamic Nucleic Acid"],
+                correctAnswer: 0,
+                explanation: "DNA stands for Deoxyribonucleic Acid. It is the molecule that carries the genetic instructions for life."
+            },
+            {
+                question: "Which of the following best describes the shape of a DNA molecule?",
+                options: ["A single straight line", "A twisted ladder or double helix", "A circular loop", "A complex branching tree"],
+                correctAnswer: 1,
+                explanation: "DNA is famously known as a 'double helix', which looks like a long, twisted ladder."
+            },
+            {
+                question: "Where is DNA primarily located in plant and animal (eukaryotic) cells?",
+                options: ["In the cell membrane", "In the mitochondria", "In the nucleus", "In the ribosomes"],
+                correctAnswer: 2,
+                explanation: "In eukaryotic cells, almost all DNA is safely stored inside the cell's control center, the nucleus."
+            },
+            {
+                question: "DNA is made of repeating building blocks called:",
+                options: ["Proteins", "Lipids", "Nucleotides", "Carbohydrates"],
+                correctAnswer: 2,
+                explanation: "The individual building blocks of DNA are called nucleotides. Millions of these link together to form a DNA strand."
+            },
+            {
+                question: "A single nucleotide is made up of three parts. What are they?",
+                options: ["A sugar, a phosphate, and a nitrogenous base", "Three different nitrogenous bases", "A protein, a sugar, and a fat", "Adenine, Thymine, and Cytosine"],
+                correctAnswer: 0,
+                explanation: "Every nucleotide has three parts: a sugar (deoxyribose), a phosphate group, and one of four nitrogenous bases."
+            },
+            {
+                question: "What forms the 'backbone' (the sides of the ladder) of the DNA molecule?",
+                options: ["Only nitrogenous bases", "Only phosphate groups", "Alternating sugars and phosphates", "Proteins and lipids"],
+                correctAnswer: 2,
+                explanation: "The sides of the DNA double helix are made of a strong backbone of alternating sugar and phosphate molecules."
+            },
+            {
+                question: "What makes up the 'rungs' (the steps in the middle) of the DNA ladder?",
+                options: ["Sugars", "Phosphates", "Pairs of nitrogenous bases", "Proteins"],
+                correctAnswer: 2,
+                explanation: "The rungs of the ladder are made of pairs of nitrogenous bases (A, T, C, G) connecting the two strands together."
+            },
+            {
+                question: "According to base pairing rules in DNA, Adenine (A) always pairs with which base?",
+                options: ["Guanine (G)", "Cytosine (C)", "Thymine (T)", "Uracil (U)"],
+                correctAnswer: 2,
+                explanation: "In DNA, Adenine (A) always pairs with Thymine (T). Think 'Apples in the Tree'."
+            },
+            {
+                question: "According to base pairing rules in DNA, Cytosine (C) always pairs with which base?",
+                options: ["Adenine (A)", "Thymine (T)", "Guanine (G)", "Cytosine (C)"],
+                correctAnswer: 2,
+                explanation: "In DNA, Cytosine (C) always pairs with Guanine (G). Think 'Cars in the Garage'."
+            },
+            {
+                scenario: "You are given one half of a DNA strand with the sequence: A - T - G - C.",
+                question: "What will the sequence of the matching (complementary) DNA strand be?",
+                options: ["T - A - C - G", "A - T - G - C", "U - A - C - G", "G - C - T - A"],
+                correctAnswer: 0,
+                explanation: "A pairs with T, T pairs with A, G pairs with C, and C pairs with G. So ATGC matches with TACG."
+            },
+            {
+                scenario: "A scientist sequences a piece of DNA and finds the sequence: G - G - A - T - C.",
+                question: "What is the matching sequence on the other side of the double helix?",
+                options: ["G - G - A - T - C", "T - T - C - A - G", "C - C - T - A - G", "C - C - U - A - G"],
+                correctAnswer: 2,
+                explanation: "Applying the base-pairing rules: G->C, G->C, A->T, T->A, C->G. The match is CCTAG."
+            },
+            {
+                question: "What type of weak bonds hold the two nitrogenous bases together in the middle of the DNA strand?",
+                options: ["Ionic bonds", "Covalent bonds", "Hydrogen bonds", "Metallic bonds"],
+                correctAnswer: 2,
+                explanation: "Hydrogen bonds hold the base pairs (A-T and C-G) together. They are weak enough to allow the DNA to easily 'unzip' for copying."
+            },
+            {
+                question: "When DNA tightly coils up into X-shaped structures to prepare for cell division, it forms:",
+                options: ["Nuclei", "Chromosomes", "Ribosomes", "Proteins"],
+                correctAnswer: 1,
+                explanation: "A chromosome is a long DNA molecule that is tightly coiled and packaged."
+            },
+            {
+                question: "Which of the following organisms have DNA?",
+                options: ["Only animals", "Only plants and animals", "Only humans", "All living organisms"],
+                correctAnswer: 3,
+                explanation: "DNA is the universal genetic code. Every living organism on Earth uses DNA to store its genetic instructions."
+            },
+
+            // --- SECTION 2: Genes, Proteins & Traits ---
+            {
+                question: "What is a gene?",
+                options: ["An entire chromosome", "A protein that determines traits", "A specific segment of DNA that codes for a protein", "The backbone of the DNA ladder"],
+                correctAnswer: 2,
+                explanation: "Genes are smaller sections or segments of a long DNA molecule that provide the specific instructions to build a protein."
+            },
+            {
+                question: "What is the primary function of genes within the DNA?",
+                options: ["To digest food", "To code for specific proteins", "To provide energy to the cell", "To protect the nucleus"],
+                correctAnswer: 1,
+                explanation: "Your study guide states: 'Genes are segments of DNA that code for proteins'."
+            },
+            {
+                question: "In an organism, what directly determines most physical traits?",
+                options: ["Proteins", "Carbohydrates", "The environment only", "Lipids"],
+                correctAnswer: 0,
+                explanation: "While DNA holds the instructions, it is the PROTEINS built from those instructions that actually determine your traits (like eye color or hair texture)."
+            },
+            {
+                question: "Which sequence correctly shows how traits are expressed?",
+                options: ["Traits -> Proteins -> DNA", "Proteins -> Traits -> DNA", "DNA -> Proteins -> Traits", "Traits -> DNA -> Proteins"],
+                correctAnswer: 2,
+                explanation: "DNA acts as the blueprint. Cells read the DNA to build Proteins. Those Proteins then determine your visible Traits."
+            },
+            {
+                question: "Where do an organism's genes come from?",
+                options: ["They are created entirely by the environment.", "They are passed down from parents to offspring.", "They are absorbed from food.", "They spontaneously generate after birth."],
+                correctAnswer: 1,
+                explanation: "Organisms inherit their DNA, and therefore their genes, from their parents during reproduction."
+            },
+
+            // --- SECTION 2.5: Alleles (New Additions) ---
+            {
+                question: "What is the best definition of an allele?",
+                options: ["A disease caused by a mutation", "Different versions or forms of the same gene", "A type of protein that digests food", "The sugar backbone of DNA"],
+                correctAnswer: 1,
+                explanation: "An allele is a variant form of a gene. For example, the gene for eye color has different alleles that can produce brown, blue, or green eyes."
+            },
+            {
+                question: "In sexually reproducing organisms, how many alleles for a specific gene does an offspring typically receive?",
+                options: ["One from the mother and one from the father (two total)", "Two from the mother and none from the father", "None, they create their own alleles", "Four total (two from each parent)"],
+                correctAnswer: 0,
+                explanation: "You inherit one allele for each gene from your biological mother and one from your biological father, giving you two alleles for most traits."
+            },
+            {
+                question: "Which of the following explains why siblings can have different traits even though they have the same parents?",
+                options: ["They inherit different combinations of alleles from their parents.", "Their DNA mutates entirely at birth.", "They eat different foods.", "Only one sibling gets all the genes."],
+                correctAnswer: 0,
+                explanation: "Parents carry multiple alleles and pass down a random combination to each child, which is why siblings look similar but are not exactly identical."
+            },
+            {
+                scenario: "A plant has two different alleles for flower color: one dominant allele for Purple (P) and one recessive allele for White (p).",
+                question: "What color will the flower most likely be?",
+                options: ["White", "Light pink", "Purple", "Green"],
+                correctAnswer: 2,
+                explanation: "When an organism has one dominant and one recessive allele, the dominant trait (in this case, Purple) is usually the one that is expressed and visible."
+            },
+
+            // --- SECTION 3: Mutations ---
+            {
+                question: "In biology, what is the simplest definition of a mutation?",
+                options: ["A change in population size", "A change in DNA sequence", "An organism moving to a new habitat", "The process of selective breeding"],
+                correctAnswer: 1,
+                explanation: "A mutation is a change or error in an organism's DNA sequence."
+            },
+            {
+                question: "If a mutation changes a gene's DNA sequence (the A, T, C, G order), what else is most likely to change as a direct result?",
+                options: ["The organism's habitat", "The protein that the gene codes for", "The number of chromosomes", "Nothing will change"],
+                correctAnswer: 1,
+                explanation: "Because the order of DNA bases determines how a protein is built, a mutation in the DNA can change the final protein."
+            },
+            {
+                question: "How do mutations affect genetic variation in populations?",
+                options: ["They eliminate variation.", "They decrease variation.", "They increase variation by creating new traits.", "They have zero effect on variation."],
+                correctAnswer: 2,
+                explanation: "Mutations are the ultimate source of new traits. By introducing new genetic codes, they increase variation in a population."
+            },
+            {
+                question: "According to the study guide, most mutations in an organism are:",
+                options: ["Highly beneficial", "Neutral or harmful", "Always fatal", "Caused by human genetic engineering"],
+                correctAnswer: 1,
+                explanation: "Most random changes to a complex system like DNA are either neutral (have no real effect) or harmful. Beneficial mutations are rare but important for evolution."
+            },
+            {
+                scenario: "A mutation in a bird's DNA causes its beak to be slightly sharper, allowing it to easily open tough nuts that other birds cannot.",
+                question: "What kind of mutation is this?",
+                options: ["A harmful mutation", "A neutral mutation", "A beneficial mutation", "An artificial mutation"],
+                correctAnswer: 2,
+                explanation: "Because this mutation gives the bird a survival advantage (getting food easier), it is a beneficial mutation."
+            },
+            {
+                scenario: "A mutation in a plant's DNA changes the color of its flower slightly, but bees still pollinate it exactly the same amount.",
+                question: "What kind of mutation is this most likely?",
+                options: ["Harmful", "Beneficial", "Lethal", "Neutral"],
+                correctAnswer: 3,
+                explanation: "Because the change does not help or harm the plant's ability to survive and reproduce, it is considered a neutral mutation."
+            },
+
+            // --- SECTION 4: Evolution & Natural Selection ---
+            {
+                question: "Which of the following best defines evolution?",
+                options: ["An individual changing during its life", "The change in populations of organisms over generations", "Humans breeding animals", "DNA modification in a lab"],
+                correctAnswer: 1,
+                explanation: "Evolution is specifically defined as the change in POPULATIONS of organisms over generations, not individuals."
+            },
+            {
+                question: "Natural selection occurs when individuals with helpful traits do what?",
+                options: ["Mutate their own DNA on purpose", "Move to a new environment to avoid predators", "Survive and reproduce, passing traits to offspring", "Are chosen by humans for breeding"],
+                correctAnswer: 2,
+                explanation: "Natural selection relies on individuals with advantageous traits surviving and reproducing to pass those specific traits to the next generation."
+            },
+            {
+                question: "What is the very first required step for natural selection to happen?",
+                options: ["Variation exists in a population.", "Some traits give an advantage.", "Organisms reproduce more.", "Traits become more common."],
+                correctAnswer: 0,
+                explanation: "Step 1: 'Variation exists in a population'. Without genetic differences between individuals, nature has nothing to 'select'."
+            },
+            {
+                question: "In the steps of natural selection, what happens after an organism has a trait that gives it an advantage (Step 2)?",
+                options: ["The organism immediately mutates further.", "The organism survives and reproduces more (Step 3).", "The trait disappears.", "The organism becomes a new species immediately."],
+                correctAnswer: 1,
+                explanation: "If a trait gives an organism an advantage, it will likely live longer and reproduce more than those without the trait."
+            },
+            {
+                question: "Over many generations, what happens to advantageous traits in a population?",
+                options: ["They become less common.", "They become more common.", "They turn into neutral mutations.", "They are removed by predators."],
+                correctAnswer: 1,
+                explanation: "Because organisms with advantageous traits reproduce more successfully, those specific traits become more common in the population over time (Step 4)."
+            },
+            {
+                question: "What is the 'selection pressure' in the context of natural selection?",
+                options: ["The animal's DNA", "An environmental factor (like predators or climate) that determines who survives", "The human breeding the animal", "The organism's desire to survive"],
+                correctAnswer: 1,
+                explanation: "A selection pressure is any challenge from the environment (predators, lack of food, weather, diseases) that affects an organism's ability to survive."
+            },
+            {
+                scenario: "A population of green and brown frogs lives in a muddy brown pond. Herons (birds) hunt the frogs.",
+                question: "In this scenario, what is the selection pressure?",
+                options: ["The green frogs", "The brown frogs", "The herons (predators)", "The frog's DNA"],
+                correctAnswer: 2,
+                explanation: "The herons are the environmental challenge (predator) deciding which frogs survive and which get eaten."
+            },
+            {
+                scenario: "Continuing with the frogs: Herons can easily spot and eat the green frogs against the brown mud.",
+                question: "Which trait gives an advantage, and what will happen over time?",
+                options: ["Green color; green frogs will become more common", "Brown color; brown frogs will become more common", "Green color; brown frogs will become more common", "Brown color; green frogs will become more common"],
+                correctAnswer: 1,
+                explanation: "The brown color acts as camouflage (advantageous trait). Therefore, brown frogs survive, reproduce, and become more common."
+            },
+            {
+                question: "Which sequence correctly represents the flow of Natural Selection?",
+                options: ["Reproduction -> Survival -> Variation -> Selection Pressure", "Variation -> Selection Pressure -> Survival -> Reproduction", "Selection Pressure -> Reproduction -> Variation -> Survival", "Survival -> Variation -> Reproduction -> Selection Pressure"],
+                correctAnswer: 1,
+                explanation: "The correct flow is: Variation (differences exist) -> Selection Pressure (environment challenges them) -> Survival (the best adapted live) -> Reproduction (they pass traits on)."
+            },
+            {
+                question: "True or False: An individual organism can evolve during its own lifetime to adapt to its environment.",
+                options: ["True, organisms change their own DNA when needed.", "False, evolution happens to populations over generations, not individuals.", "True, but only if they undergo gene therapy.", "False, evolution only happens in laboratories."],
+                correctAnswer: 1,
+                explanation: "False. Evolution is defined as the change in POPULATIONS over GENERATIONS. An individual cannot change its own genes during its life."
+            },
+            {
+                scenario: "A species of mice lives in a desert. Over thousands of years, the sand turns from dark to light colored due to weathering. The mice population eventually becomes light colored.",
+                question: "This is an example of:",
+                options: ["Artificial selection", "Natural selection", "Genetic engineering", "A single massive mutation"],
+                correctAnswer: 1,
+                explanation: "The environment (sand color and predators) acted as a selection pressure over generations, making this natural selection."
+            },
+            {
+                scenario: "Some bacteria are exposed to an antibiotic medicine. Most die, but a few survive because they have a specific genetic variation.",
+                question: "This scenario is provided in your study guide as a key example of:",
+                options: ["Gene Therapy", "Biotechnology", "Natural Selection", "Artificial Selection"],
+                correctAnswer: 2,
+                explanation: "Bacteria becoming resistant to antibiotics is a prime real-world example of natural selection."
+            },
+
+            // --- SECTION 5: Artificial Selection & Biotechnology ---
+            {
+                question: "What is artificial selection?",
+                options: ["When nature selects the best traits", "When humans choose which organisms reproduce based on desired traits", "When mutations happen in a test tube", "Directly editing an organism's DNA"],
+                correctAnswer: 1,
+                explanation: "Artificial selection is when HUMANS choose the parents based on traits they desire, replacing nature as the 'selection pressure'."
+            },
+            {
+                question: "Dog breeding, crop breeding, and livestock breeding are all examples of:",
+                options: ["Natural Selection", "Genetic Engineering", "Artificial Selection", "Gene Therapy"],
+                correctAnswer: 2,
+                explanation: "These are classic examples of artificial selection, where humans control reproduction for desired traits."
+            },
+            {
+                question: "How does the speed of artificial selection usually compare to natural selection?",
+                options: ["It is much slower.", "It is exactly the same speed.", "It can cause traits to change much faster.", "It prevents traits from changing at all."],
+                correctAnswer: 2,
+                explanation: "Because humans strictly control who breeds and who doesn't, artificial selection can cause population traits to change much faster than natural selection."
+            },
+            {
+                scenario: "Farmers only plant seeds from the sweetest apples in their orchard year after year.",
+                question: "What process are the farmers using?",
+                options: ["Natural selection", "Gene therapy", "Cloning", "Artificial selection"],
+                correctAnswer: 3,
+                explanation: "By choosing the 'sweetest' trait and controlling reproduction (planting the seeds), this is artificial selection."
+            },
+            {
+                question: "What is biotechnology?",
+                options: ["Using machines to build animal robots", "The use of living organisms or biological systems to develop products", "The study of ancient fossils", "Waiting for random mutations in nature"],
+                correctAnswer: 1,
+                explanation: "Biotechnology is the broad term for using living organisms or their systems to develop products (like medicines or better crops)."
+            },
+            {
+                question: "Which of the following is NOT a goal of biotechnology listed in your study guide?",
+                options: ["Improving crops", "Producing medicines", "Predicting weather patterns", "Advancing genetic research"],
+                correctAnswer: 2,
+                explanation: "Biotechnology helps with agriculture, health, and scientific understanding. It does not predict weather."
+            },
+            {
+                question: "What is genetic engineering?",
+                options: ["Breeding two different dog breeds", "The direct modification of DNA in an organism", "Studying natural habitats", "Letting nature take its course"],
+                correctAnswer: 1,
+                explanation: "Genetic engineering is the direct, physical modification of an organism's DNA by scientists in a lab."
+            },
+            {
+                question: "During genetic engineering, what actions might scientists perform on genes?",
+                options: ["Insert new genes", "Remove existing genes", "Edit genes", "All of the above"],
+                correctAnswer: 3,
+                explanation: "Scientists can insert, remove, or edit genes directly during genetic engineering."
+            },
+            {
+                question: "What does the abbreviation GMO stand for?",
+                options: ["Genetically Mutated Offspring", "General Medical Operation", "Grown Mutant Organism", "Genetically Modified Organism"],
+                correctAnswer: 3,
+                explanation: "GMO stands for Genetically Modified Organism."
+            },
+            {
+                question: "A GMO is definitively an organism whose ________ has been directly changed by scientists.",
+                options: ["Diet", "Environment", "DNA", "Habitat"],
+                correctAnswer: 2,
+                explanation: "A GMO has had its fundamental DNA code directly modified."
+            },
+            {
+                scenario: "Scientists insert a gene from a firefly into a tobacco plant, causing the plant to glow in the dark.",
+                question: "The glowing plant is an example of a(n):",
+                options: ["Natural mutation", "GMO (Genetically Modified Organism)", "Result of artificial selection", "Gene therapy patient"],
+                correctAnswer: 1,
+                explanation: "Because its DNA was directly modified by inserting a foreign gene, the plant is a GMO."
+            },
+            {
+                question: "What is gene therapy?",
+                options: ["Using crystals to heal sickness", "Inserting genes into human cells to treat diseases", "Removing all mutations from a human", "Breeding livestock to be disease-free"],
+                correctAnswer: 1,
+                explanation: "Gene therapy is a specific medical procedure involving inserting genes into human cells to treat or cure diseases."
+            },
+            {
+                scenario: "A person is born with a genetic disorder because they are missing a specific working gene. Doctors use a modified virus to insert a working copy of the gene into the patient's cells.",
+                question: "This medical procedure is called:",
+                options: ["Artificial Selection", "Gene Therapy", "Natural Selection", "Crop Breeding"],
+                correctAnswer: 1,
+                explanation: "Inserting genes into human cells to treat a disease is the definition of Gene Therapy."
+            },
+
+            // --- SECTION 6: Synthesis & Resistance ---
+            {
+                scenario: "A farmer sprays insecticide to kill crop-eating bugs. Most die, but a few have a genetic variation that makes them immune. They survive and reproduce.",
+                question: "What will happen to the next generation of bugs?",
+                options: ["They will all lose their immunity.", "The resistant trait will become more common.", "They will immediately mutate into a new species.", "They will voluntarily stop eating crops."],
+                correctAnswer: 1,
+                explanation: "The survivors pass on their immune genes, making the resistant trait more common in the next generation."
+            },
+            {
+                question: "Insecticide resistance in bugs is an example of:",
+                options: ["Gene therapy", "Artificial selection", "Natural selection", "Genetic engineering"],
+                correctAnswer: 2,
+                explanation: "Even though humans sprayed the chemical, it acts as an environmental pressure, making this an example of natural selection."
+            },
+            {
+                question: "What is the key difference between Artificial Selection and Genetic Engineering?",
+                options: ["Artificial selection is fast; Genetic engineering is slow.", "Artificial selection involves breeding whole organisms; Genetic engineering directly edits DNA in a lab.", "Artificial selection only works on plants; Genetic engineering only works on humans.", "There is no difference."],
+                correctAnswer: 1,
+                explanation: "Artificial selection works by choosing parents to breed. Genetic engineering works by directly manipulating the DNA code itself."
+            },
+            {
+                question: "If a farmer breeds his largest cows together over 50 years to get giant cows, is the final cow a GMO?",
+                options: ["Yes, because humans changed its traits.", "No, because the DNA was changed through breeding (Artificial Selection), not directly modified in a lab.", "Yes, because it is larger than natural cows.", "No, because cows cannot be genetically engineered."],
+                correctAnswer: 1,
+                explanation: "Breeding is Artificial Selection. An organism is only considered a GMO if scientists directly modified its DNA code in a laboratory."
+            },
+            {
+                question: "To summarize the whole unit: What is the ultimate source of the variation that makes natural selection, artificial selection, and evolution possible?",
+                options: ["Predators", "The climate", "Mutations in DNA", "Farmers"],
+                correctAnswer: 2,
+                explanation: "Without random mutations changing the DNA sequence, there would be no new traits, no variation, and evolution could not happen."
+            },
+
+            // --- SECTION 7: Advanced Practice & Synthesis (New Additions) ---
+            {
+                question: "Which of the following can scientists use to study the evolutionary relationships between different organisms?",
+                options: ["food preferences", "habitat similarities", "extinction patterns", "anatomical similarities"],
+                correctAnswer: 3,
+                explanation: "Scientists often look at anatomical similarities (like similar bone structures) to find evidence of common ancestry and evolution."
+            },
+            {
+                question: "Which phrase best describes the process of artificial selection?",
+                options: ["the selection of favorable traits by nature", "the extinction of weak species in an ecosystem", "the selective breeding of populations by humans", "the increased reproduction of certain individuals"],
+                correctAnswer: 2,
+                explanation: "Artificial selection is defined as the selective breeding of populations by humans to promote desired traits."
+            },
+            {
+                question: "Which of the following scenarios is the best example of artificial selection?",
+                options: ["grafting a grape varietal onto existing root stock", "using honeybees to pollinate almond trees to produce nuts", "producing new basil plants from cuttings of a parent plant", "mating horses that win the most races to produce faster offspring"],
+                correctAnswer: 3,
+                explanation: "Mating specific horses to produce faster offspring is selective breeding (artificial selection) based on human preference."
+            },
+            {
+                question: "What is a key similarity between natural selection and artificial selection?",
+                options: ["They both occur randomly and spontaneously.", "They both involve the extinction of unfit species.", "They both result in the enrichment of certain alleles over others.", "They both require human involvement to choose the most desirable traits."],
+                correctAnswer: 2,
+                explanation: "Both processes change the frequency of traits in a population, meaning they result in the enrichment of certain alleles (gene variations) over others."
+            },
+            {
+                question: "Which of the following is the best definition of an allele?",
+                options: ["the form of a gene that is expressed", "one of the alternative forms of a gene", "the combination of genes for a specific trait", "the complete genetic makeup of a living thing"],
+                correctAnswer: 1,
+                explanation: "An allele is defined as one of the alternative forms or versions of a gene."
+            },
+            {
+                scenario: "A farmer selectively breeds only the tallest plants in his field year after year.",
+                question: "What would be the expected result of this artificial selection?",
+                options: ["The crop would go extinct.", "The crop would get smaller.", "The crop would get taller.", "The crop would produce more seeds."],
+                correctAnswer: 2,
+                explanation: "By selectively breeding for the tall trait, those specific alleles become more common, causing the crop to get taller over time."
+            },
+            {
+                scenario: "A gardener wants to use selective breeding to produce blue tulips.",
+                question: "What must be true about the starting population of tulips for this to work?",
+                options: ["The population must have an allele for blue flowers present.", "The tulip bulbs that he buys must be blue in color.", "The population must have alleles for green and yellow flowers.", "The tulips must be genetically engineered in a laboratory."],
+                correctAnswer: 0,
+                explanation: "Selective breeding uses existing genetics. The allele for blue flowers must already be present in the population for the gardener to select for it."
+            },
+            {
+                question: "Which term describes a specific segment of DNA that provides the instructions for a trait?",
+                options: ["a gene", "a phenotype", "a chromosome", "a characteristic"],
+                correctAnswer: 0,
+                explanation: "A gene is a segment of DNA that contains the instructions for building proteins, which in turn determine characteristics."
+            },
+            {
+                question: "How is artificial selection different from genetic engineering?",
+                options: ["Artificial selection occurs with plants, while genetic engineering occurs with animals.", "Artificial selection requires human intervention, while genetic engineering occurs in the wild.", "Artificial selection introduces new mutations, while genetic engineering only uses alleles found in nature.", "Artificial selection involves only breeding of individuals, while genetic engineering introduces new genes to the population."],
+                correctAnswer: 3,
+                explanation: "Artificial selection uses existing alleles through breeding, whereas genetic engineering actually adds or introduces new genes directly into the organism's DNA."
+            },
+            {
+                scenario: "A gardener is growing roses that are pink and fragrant.",
+                question: "How can he produce roses that are brighter pink and more fragrant than the flowers he currently has?",
+                options: ["Take cuttings from his current stock to produce new bushes.", "Buy red and white roses and crossbreed them to make pink roses.", "Crossbreed the brightest and most fragrant flowers to grow new flowers.", "Crossbreed fragrant roses with pink tulips to produce a new species."],
+                correctAnswer: 2,
+                explanation: "Selective breeding requires choosing the best parents (the brightest and most fragrant ones) to produce the next generation."
+            },
+            {
+                scenario: "A scientist identifies a pest resistance gene in a tomato plant. She wants to transfer this gene to a rice plant.",
+                question: "Why is artificial selection not an appropriate strategy for this goal?",
+                options: ["A rice plant and a tomato plant cannot crossbreed.", "The rice from such a cross would taste like tomatoes.", "The tomato plant contains toxic genes for rice plants.", "Rice plants and tomato plants do not have the same pests."],
+                correctAnswer: 0,
+                explanation: "Different species like rice and tomatoes cannot naturally crossbreed, which is required for artificial selection. This transfer would require genetic engineering instead."
+            },
+            {
+                question: "Which statement about genes is always true?",
+                options: ["Each gene is responsible for a single trait.", "Many genes are required to determine a single trait.", "Genes are located on chromosomes within the cell nucleus.", "Both inherited traits and acquired traits are determined by genes."],
+                correctAnswer: 2,
+                explanation: "Chromosomes inside the nucleus are the physical location where genes are stored in eukaryotic cells."
+            },
+            {
+                scenario: "A gardener wants to use selective breeding to produce plants that have tall, yellow flowers.",
+                question: "Which of these, if true, would make the selective breeding strategy more difficult?",
+                options: ["The allele for yellow flowers is linked to short plants.", "The allele for yellow flowers is linked to tall plants.", "The allele for white flowers is linked to short plants.", "The allele for white flowers is linked to tall plants."],
+                correctAnswer: 0,
+                explanation: "Genetic linkage makes it harder to separate traits. If the 'yellow' allele is physically linked to the 'short' allele on the chromosome, it will be very difficult to breed a plant that is both yellow AND tall."
+            }
+        ];
+
+        // State Variables
+        let answers = {};
+        let score = 0;
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('quiz-subtitle').innerText = `Comprehensive 8th Grade Science Study Quiz (${quizData.length} Qs)`;
+            document.getElementById('score-display').innerText = `0 / ${quizData.length}`;
+            renderAllQuestions();
+        });
+
+        // Generate the HTML for a single question based on its current state
+        function getQuestionHTML(qIndex) {
+            const item = quizData[qIndex];
+            const answerData = answers[qIndex];
+            const isAnswered = answerData !== undefined;
+
+            let scenarioHtml = '';
+            if (item.scenario) {
+                scenarioHtml = `
+                    <div class="mb-4 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r text-amber-900 text-sm md:text-base shadow-sm">
+                        <strong class="block mb-1 text-amber-800 uppercase tracking-wide text-xs">Scenario</strong> 
+                        ${item.scenario}
+                    </div>
+                `;
+            }
+
+            let optionsHtml = item.options.map((option, oIndex) => {
+                let btnClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex justify-between items-center text-sm md:text-base font-medium ";
+                let iconHtml = "";
+
+                if (!isAnswered) {
+                    btnClass += "border-slate-200 hover:border-blue-400 hover:bg-blue-50 cursor-pointer text-slate-700";
+                } else {
+                    if (oIndex === item.correctAnswer) {
+                        btnClass += "border-green-500 bg-green-50 text-green-900 shadow-inner";
+                        iconHtml = `
+                            <svg class="w-6 h-6 text-green-600 shrink-0 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>`;
+                    } else if (answerData.selected === oIndex && !answerData.isCorrect) {
+                        btnClass += "border-red-400 bg-red-50 text-red-900";
+                        iconHtml = `
+                            <svg class="w-6 h-6 text-red-500 shrink-0 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>`;
+                    } else {
+                        btnClass += "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed opacity-50";
+                    }
+                }
+
+                return `
+                    <button onclick="handleOptionSelect(${qIndex}, ${oIndex})" ${isAnswered ? 'disabled' : ''} class="${btnClass}">
+                        <span class="leading-tight pr-2">${option}</span>
+                        ${iconHtml}
+                    </button>
+                `;
+            }).join('');
+
+            let explanationHtml = '';
+            if (isAnswered) {
+                const headerColor = answerData.isCorrect ? 'text-green-800' : 'text-blue-900';
+                const headerText = answerData.isCorrect ? 'Correct!' : 'Explanation';
+                const bgColor = answerData.isCorrect ? 'bg-green-100/60 border-green-200' : 'bg-blue-50 border-blue-200';
+                
+                let explanationIcon = answerData.isCorrect ? 
+                    `<svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>` :
+                    `<svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>`;
+
+                explanationHtml = `
+                    <div class="p-6 border-t ${bgColor}">
+                        <div class="flex gap-4">
+                            <div class="shrink-0 mt-1">
+                                ${explanationIcon}
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-1 ${headerColor}">${headerText}</h4>
+                                <p class="text-slate-700 leading-relaxed text-sm md:text-base">${item.explanation}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="p-6 md:p-8">
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="bg-blue-600 text-white font-bold rounded-full w-8 h-8 flex items-center justify-center shrink-0 mt-1 shadow-sm">
+                            ${qIndex + 1}
+                        </div>
+                        <div class="w-full">
+                            ${scenarioHtml}
+                            <h2 class="text-lg md:text-xl font-semibold text-slate-800 leading-snug">
+                                ${item.question}
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="space-y-3 md:ml-12 mt-6">
+                        ${optionsHtml}
+                    </div>
+                </div>
+                <div class="explanation-wrapper ${isAnswered ? 'show' : ''}">
+                    ${explanationHtml}
+                </div>
+            `;
+        }
+
+        // Render all questions initially
+        function renderAllQuestions() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((_, qIndex) => `
+                <div id="question-card-${qIndex}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300">
+                    ${getQuestionHTML(qIndex)}
+                </div>
+            `).join('');
+        }
+
+        // Handle a user clicking an option
+        function handleOptionSelect(qIndex, oIndex) {
+            if (answers[qIndex] !== undefined) return; // Prevent changing answer once selected
+
+            const isCorrect = oIndex === quizData[qIndex].correctAnswer;
+            if (isCorrect) {
+                score++;
+            }
+
+            // Record answer
+            answers[qIndex] = {
+                selected: oIndex,
+                isCorrect: isCorrect
+            };
+
+            // Update Header Stats
+            document.getElementById('score-display').innerText = `${score} / ${quizData.length}`;
+            const progress = Math.round((Object.keys(answers).length / quizData.length) * 100);
+            document.getElementById('progress-display').innerText = `${progress}%`;
+
+            // Update specific question card in the DOM
+            const card = document.getElementById(`question-card-${qIndex}`);
+            card.innerHTML = getQuestionHTML(qIndex);
+
+            // Force a reflow so the transition class takes effect immediately
+            const wrapper = card.querySelector('.explanation-wrapper');
+            if (wrapper) {
+                wrapper.classList.remove('show');
+                void wrapper.offsetWidth; 
+                wrapper.classList.add('show');
+            }
+
+            checkCompletion();
+        }
+
+        function checkCompletion() {
+            if (Object.keys(answers).length === quizData.length) {
+                const completionContainer = document.getElementById('completion-container');
+                const banner = document.getElementById('completion-banner');
+                const percentage = ((score / quizData.length) * 100).toFixed(1);
+
+                banner.innerHTML = `
+                    <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Quiz Complete! 🎉</h2>
+                    <p class="text-xl opacity-90 mb-2">You scored ${score} out of ${quizData.length}</p>
+                    <div class="w-full bg-blue-800 rounded-full h-4 mb-4 mt-6 max-w-md mx-auto">
+                        <div class="bg-white h-4 rounded-full" style="width: ${percentage}%"></div>
+                    </div>
+                    <p class="text-lg font-bold">Grade: ${percentage}%</p>
+                `;
+                
+                completionContainer.classList.remove('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            if (confirm("Are you sure you want to clear your progress and start over?")) {
+                answers = {};
+                score = 0;
+                
+                // Reset Header Stats
+                document.getElementById('score-display').innerText = `0 / ${quizData.length}`;
+                document.getElementById('progress-display').innerText = `0%`;
+                
+                // Hide completion box
+                document.getElementById('completion-container').classList.add('hidden');
+                
+                // Re-render everything
+                renderAllQuestions();
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
